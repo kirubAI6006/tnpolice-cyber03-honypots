@@ -1,0 +1,33 @@
+# Kubernetes NetworkPolicies implementing P3 5-zone isolation (DEPLOYMENT_GUIDE.md)
+# Never co-host with P2 air-gapped environment.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: p3-data-zone-deny-external
+  namespace: p3-honeypots
+spec:
+  podSelector:
+    matchLabels:
+      zone: data
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              zone: application
+  egress: []
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: p3-browser-worker-strict-egress
+  namespace: p3-honeypots
+spec:
+  podSelector:
+    matchLabels:
+      zone: browser-worker
+  policyTypes: [Egress]
+  egress:
+    - ports:
+        - protocol: TCP
+          port: 443
